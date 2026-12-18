@@ -37,8 +37,10 @@ Place a project inside `workspace/`. Only supported text/source files are sent a
 - Feedback ratings are stored as evaluation signals; they do not update model weights.
 - Check `GET /api/learning/status` for feedback counts and readiness.
 - Run `python -m scripts.prepare_training_data` to export positive ratings into `data/training_candidates.jsonl`.
+- Run `python -m scripts.evaluate_learning_data` to validate JSONL structure and review flags. This is a format check, not an accuracy or privacy guarantee.
 - The export is only a candidate dataset. Review every row for correctness, privacy, and permission before any training.
 - The exporter skips some common credential patterns, but automated scanning is not a guarantee that secrets or personal data are absent.
+- The GitHub Actions pipeline runs tests, exports candidates from the CI feedback database, and checks dataset structure on every push/PR. CI feedback is ephemeral unless deliberately persisted; it is not a substitute for collecting real reviewed examples.
 - No fine-tuning is started automatically. A suitable training-capable model/provider, sufficient reviewed examples, and an evaluation set are required.
 
 ## Feedback is not model training
