@@ -19,7 +19,7 @@ with st.sidebar:
     st.subheader("Project files")
     st.write(f"Workspace: `{workspace.name}/`")
     files = agent.list_files()
-    st.code("\\n".join(files[:100]) if files else "Workspace is empty")
+    st.code("\n".join(files[:100]) if files else "Workspace is empty")
     st.caption("Do not add secrets or private data.")
 
 task = st.text_area("What should I do with this project?", height=130,
