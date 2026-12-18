@@ -1,40 +1,36 @@
 # ILYASS AI CODEX
 
-A free-first, human-supervised AI coding agent starter.
+A zero-cost-first starter coding agent designed for cloud development.
 
-## What works in v0.1
-- FastAPI web interface.
-- Workspace file discovery and safe text-file reading.
-- Task planning using a configured OpenAI-compatible model endpoint.
-- Demo mode when no model endpoint is configured.
-- No automatic shell execution and no silent file modifications.
+## v0.1 capabilities
+- Streamlit web interface.
+- Reads source files from the local `workspace/` directory.
+- Sends project context to an OpenAI-compatible chat-completions endpoint.
+- Stores feedback in SQLite for later evaluation.
+- Produces suggested changes only; it does not silently overwrite files or execute generated code.
 
-## Run locally
-Requires Python 3.11+.
-
+## Run
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-uvicorn app.main:app --reload
+# Configure the model endpoint, key, and model name in .env
+streamlit run app.py
 ```
 
-Open http://127.0.0.1:8000.
+## Configuration
+Set `MODEL_BASE_URL`, `MODEL_API_KEY`, and `MODEL_NAME` in `.env`.
+Use a provider only if its current free-tier terms meet your needs. Never commit `.env`.
 
-## Configure a model
-Set `MODEL_BASE_URL`, `MODEL_NAME`, and optionally `MODEL_API_KEY` in `.env`.
-Use an OpenAI-compatible `/chat/completions` endpoint. Never commit secrets.
-
-## Workspace
-Set `WORKSPACE_ROOT` to the project folder to inspect. The agent reads supported text files only. It does not execute commands or apply changes in this starter version.
-
-## iPhone-first development
-Use GitHub Codespaces in Safari to run the project in the cloud. Free usage has quotas and may not always be available.
+## Safety
+Only put code you are comfortable sharing with the configured model in `workspace/`.
+Review every suggested change before applying it. Do not put credentials, private keys, or personal data in the workspace.
+This starter does not run shell commands or execute generated code.
 
 ## Roadmap
-1. GitHub repository read integration with explicit authorization.
-2. Human-reviewed patch generation and apply/revert.
-3. Sandboxed test execution with strict command/resource limits.
-4. Searchable project memory (RAG) with source references.
-5. Evaluation suite and curated examples before fine-tuning.
+1. Authorized GitHub repository import.
+2. Reviewable diff-based edits with explicit approval.
+3. Sandboxed test execution.
+4. Project documentation retrieval.
+5. Curated training examples and evaluation before fine-tuning.
