@@ -11,6 +11,7 @@ load_dotenv()
 from app.services.agent import CodingAgent
 from app.services.feedback import FeedbackStore
 from app.services.workspace import Workspace
+from scripts.benchmark import CASES, evaluate_responses
 
 BASE_DIR = Path(__file__).resolve().parent
 app = FastAPI(title="ILYASS AI CODEX", version="0.3.0")
@@ -22,6 +23,9 @@ feedback = FeedbackStore()
 
 class TaskRequest(BaseModel):
     task: str = Field(min_length=1, max_length=6000)
+
+class EvaluationRequest(BaseModel):
+    responses: dict[str, str] = Field(default_factory=dict)
 
 class FeedbackRequest(BaseModel):
     task: str = Field(min_length=1, max_length=6000)
@@ -57,3 +61,11 @@ async def save_feedback(payload: FeedbackRequest):
 @app.get("/api/learning/status")
 async def learning_status():
     return feedback.learning_status()
+
+@app.get("/api/evaluation/cases")
+async def evaluation_cases():
+    return {"cases": [{"id": case["id"], "task": case["task"]} for case in CASES]}
+
+@app.post("/api/evaluation")
+async def evaluate_model_responses(payload: EvaluationRequest):
+    return evaluate_responses(payload.responses)
