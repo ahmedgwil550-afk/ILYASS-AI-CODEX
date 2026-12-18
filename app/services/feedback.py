@@ -28,3 +28,27 @@ class FeedbackStore:
                 (task[:6000], response[:20000], rating, datetime.now(timezone.utc).isoformat()),
             )
         return {"saved": True, "rating": rating}
+
+    def learning_status(self):
+        with sqlite3.connect(self.path) as connection:
+            rows = connection.execute(
+                "SELECT rating, COUNT(*) FROM feedback GROUP BY rating"
+            ).fetchall()
+        counts = dict(rows)
+        helpful = counts.get("helpful", 0)
+        needs_work = counts.get("needs_improvement", 0)
+        return {
+            "total_feedback": helpful + needs_work,
+            "helpful": helpful,
+            "needs_improvement": needs_work,
+            "training_ready": False,
+            "message": "Ratings are evaluation signals, not verified training examples. Human review is required."
+        }
+
+    def reviewed_candidates(self):
+        with sqlite3.connect(self.path) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(
+                "SELECT task, response, rating, created_at FROM feedback WHERE rating='helpful' ORDER BY id"
+            ).fetchall()
+        return [dict(row) for row in rows]
