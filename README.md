@@ -32,6 +32,15 @@ The app starts in demo mode when no model URL and model name are configured. Fre
 ## Add a project
 Place a project inside `workspace/`. Only supported text/source files are sent as context. Do not place credentials, private keys, personal data, or confidential code there unless you have permission to share it with the configured model.
 
+## Learning and training preparation
+
+- Feedback ratings are stored as evaluation signals; they do not update model weights.
+- Check `GET /api/learning/status` for feedback counts and readiness.
+- Run `python -m scripts.prepare_training_data` to export positive ratings into `data/training_candidates.jsonl`.
+- The export is only a candidate dataset. Review every row for correctness, privacy, and permission before any training.
+- The exporter skips some common credential patterns, but automated scanning is not a guarantee that secrets or personal data are absent.
+- No fine-tuning is started automatically. A suitable training-capable model/provider, sufficient reviewed examples, and an evaluation set are required.
+
 ## Feedback is not model training
 Ratings are stored locally in `data/feedback.sqlite3` (or the path in `FEEDBACK_DB`). They create a dataset for later review; the model does **not** learn its weights automatically from feedback. Any future fine-tuning must use curated, permitted examples and evaluation.
 
