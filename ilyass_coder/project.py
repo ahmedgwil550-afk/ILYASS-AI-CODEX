@@ -19,9 +19,9 @@ def collect_project_context(workspace: Path, max_chars: int = 30000) -> str:
             content = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        block = f"\\n--- FILE: {path.relative_to(workspace)} ---\\n{content}\\n"
+        block = f"\n--- FILE: {path.relative_to(workspace)} ---\n{content}\n"
         if used + len(block) > max_chars:
-            chunks.append("\\n[Context truncated at configured limit.]")
+            chunks.append("\n[Context truncated at configured limit.]")
             break
         chunks.append(block)
         used += len(block)
