@@ -43,6 +43,13 @@ Place a project inside `workspace/`. Only supported text/source files are sent a
 - The GitHub Actions pipeline runs tests, exports candidates from the CI feedback database, and checks dataset structure on every push/PR. CI feedback is ephemeral unless deliberately persisted; it is not a substitute for collecting real reviewed examples.
 - No fine-tuning is started automatically. A suitable training-capable model/provider, sufficient reviewed examples, and an evaluation set are required.
 
+## Coding benchmark
+
+- `GET /api/evaluation/cases` lists deterministic benchmark tasks.
+- `POST /api/evaluation` accepts a `responses` object keyed by case ID and returns per-case keyword coverage and an average score.
+- The benchmark is a simple regression signal only. It does not establish factual correctness, security, or production readiness.
+- Benchmark tasks and scoring rules live in `scripts/benchmark.py`; tests run in GitHub Actions.
+
 ## Feedback is not model training
 Ratings are stored locally in `data/feedback.sqlite3` (or the path in `FEEDBACK_DB`). They create a dataset for later review; the model does **not** learn its weights automatically from feedback. Any future fine-tuning must use curated, permitted examples and evaluation.
 
