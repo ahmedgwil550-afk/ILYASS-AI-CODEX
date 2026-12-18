@@ -1,36 +1,50 @@
 # ILYASS AI CODEX
 
-A zero-cost-first starter coding agent designed for cloud development.
+A cloud-friendly coding-agent foundation. The primary application is **FastAPI** with a lightweight browser interface.
 
-## v0.1 capabilities
-- Streamlit web interface.
-- Reads source files from the local `workspace/` directory.
-- Sends project context to an OpenAI-compatible chat-completions endpoint.
-- Stores feedback in SQLite for later evaluation.
-- Produces suggested changes only; it does not silently overwrite files or execute generated code.
+## Current features (v0.2)
+- FastAPI backend and browser UI.
+- Lists and reads supported source files from `workspace/`.
+- Sends bounded project excerpts to an OpenAI-compatible chat-completions endpoint.
+- Demo mode works without a model endpoint.
+- Planning is read-only: no files are overwritten and no generated code is executed.
+- Excludes common secret files and oversized files from project context.
 
-## Run
+## Run locally or in a cloud workspace
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-# Configure the model endpoint, key, and model name in .env
-streamlit run app.py
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-## Configuration
-Set `MODEL_BASE_URL`, `MODEL_API_KEY`, and `MODEL_NAME` in `.env`.
-Use a provider only if its current free-tier terms meet your needs. Never commit `.env`.
+Open `http://localhost:8000`.
 
-## Safety
-Only put code you are comfortable sharing with the configured model in `workspace/`.
-Review every suggested change before applying it. Do not put credentials, private keys, or personal data in the workspace.
-This starter does not run shell commands or execute generated code.
+## Model configuration
+Copy `.env.example` to `.env`, then set:
+- `MODEL_BASE_URL`: OpenAI-compatible API base URL (usually ending in `/v1`).
+- `MODEL_NAME`: model identifier accepted by that provider.
+- `MODEL_API_KEY`: API key, if the provider requires one.
+
+The app starts in demo mode when no model URL and model name are configured. Free services can change their limits and availability; no paid service is required to run the app in demo mode.
+
+## Add a project
+Place a project inside `workspace/`. Only supported text/source files are sent as context. Do not place credentials, private keys, personal data, or confidential code there unless you have permission to share it with the configured model.
+
+## Safety and current limitations
+- This version only plans and analyzes; it does not edit project files or run shell commands.
+- Project files are untrusted input. Review all model output.
+- Do not expose API keys in screenshots, commits, or chat.
+- A successful health check confirms the web server is running, not that a remote model is reachable.
+
+## Tests
+```bash
+pytest -q
+```
 
 ## Roadmap
-1. Authorized GitHub repository import.
-2. Reviewable diff-based edits with explicit approval.
-3. Sandboxed test execution.
-4. Project documentation retrieval.
-5. Curated training examples and evaluation before fine-tuning.
+1. GitHub repository import with least-privilege authorization.
+2. Reviewable patch generation and explicit approval.
+3. Sandboxed tests with strict resource limits.
+4. Retrieval over project documentation.
+5. Curated feedback dataset, evaluation, and optional fine-tuning.
