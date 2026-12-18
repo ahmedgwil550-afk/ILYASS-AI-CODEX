@@ -1,10 +1,13 @@
-name: Tests
+name: Tests and learning-data checks
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -22,3 +25,7 @@ jobs:
           pip install -r requirements.txt
       - name: Run tests
         run: pytest -q
+      - name: Check training candidate pipeline
+        run: |
+          python -m scripts.prepare_training_data
+          python -m scripts.evaluate_learning_data
