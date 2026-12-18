@@ -25,5 +25,5 @@ class CodingAgent:
             context = "[The workspace is currently empty.]"
         return self.client.chat([
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"USER TASK:\\n{task}\\n\\nPROJECT CONTEXT:\\n{context}"},
+            {"role": "user", "content": f"USER TASK:\n{task}\n\nPROJECT CONTEXT:\n{context}"},
         ])
