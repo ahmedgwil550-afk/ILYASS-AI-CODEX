@@ -4,22 +4,29 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, Literal
 
 load_dotenv()
 
 from app.services.agent import CodingAgent
+from app.services.feedback import FeedbackStore
 from app.services.workspace import Workspace
 
 BASE_DIR = Path(__file__).resolve().parent
-app = FastAPI(title="ILYASS AI CODEX", version="0.2.0")
+app = FastAPI(title="ILYASS AI CODEX", version="0.3.0")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 workspace = Workspace()
 agent = CodingAgent(workspace)
+feedback = FeedbackStore()
 
 class TaskRequest(BaseModel):
     task: str = Field(min_length=1, max_length=6000)
+
+class FeedbackRequest(BaseModel):
+    task: str = Field(min_length=1, max_length=6000)
+    response: str = Field(min_length=1, max_length=20000)
+    rating: Literal["helpful", "needs_improvement"]
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
@@ -42,3 +49,7 @@ async def list_files():
 @app.post("/api/plan")
 async def create_plan(payload: TaskRequest):
     return await agent.plan(payload.task)
+
+@app.post("/api/feedback")
+async def save_feedback(payload: FeedbackRequest):
+    return feedback.save(payload.task, payload.response, payload.rating)
