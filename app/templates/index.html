@@ -22,12 +22,18 @@
     <section class="panel">
       <div class="row"><h2>Agent response</h2><span id="mode">Checking…</span></div>
       <pre id="result">Your plan will appear here.</pre>
+      <div id="feedback" hidden>
+        <p class="feedback-label">Help us evaluate this response</p>
+        <button id="helpful" class="secondary">Helpful</button>
+        <button id="improve" class="secondary">Needs improvement</button>
+        <span id="feedback-status" role="status"></span>
+      </div>
     </section>
     <section class="panel">
       <h2>Workspace files</h2>
       <ul id="files"><li>Loading…</li></ul>
     </section>
-    <footer>Prototype v0.1 · Human approval required · No automatic command execution</footer>
+    <footer>Prototype v0.3 · Feedback is saved for evaluation · No automatic code execution</footer>
   </main>
   <script src="/static/app.js"></script>
 </body>
