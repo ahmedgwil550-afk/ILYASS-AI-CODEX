@@ -53,3 +53,7 @@ async def create_plan(payload: TaskRequest):
 @app.post("/api/feedback")
 async def save_feedback(payload: FeedbackRequest):
     return feedback.save(payload.task, payload.response, payload.rating)
+
+@app.get("/api/learning/status")
+async def learning_status():
+    return feedback.learning_status()
