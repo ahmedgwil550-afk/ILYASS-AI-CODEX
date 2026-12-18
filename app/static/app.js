@@ -1,4 +1,6 @@
 const $ = (id) => document.getElementById(id);
+let lastTask = "";
+let lastResponse = "";
 
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (char) => ({
@@ -9,6 +11,7 @@ function escapeHtml(value) {
 async function loadFiles() {
   try {
     const response = await fetch("/api/files");
+    if (!response.ok) throw new Error("Files request failed");
     const data = await response.json();
     $("files").innerHTML = data.files.length
       ? data.files.map((file) => "<li>" + escapeHtml(file) + "</li>").join("")
@@ -37,6 +40,7 @@ $("run").addEventListener("click", async () => {
   $("run").disabled = true;
   $("status").textContent = "Analyzing…";
   $("result").textContent = "";
+  $("feedback").hidden = true;
   try {
     const response = await fetch("/api/plan", {
       method: "POST",
@@ -44,8 +48,15 @@ $("run").addEventListener("click", async () => {
       body: JSON.stringify({task})
     });
     const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Analysis failed");
     $("result").textContent = data.plan || data.error || JSON.stringify(data, null, 2);
     $("status").textContent = data.notice || "Done.";
+    if (data.plan) {
+      lastTask = task;
+      lastResponse = data.plan;
+      $("feedback").hidden = false;
+      $("feedback-status").textContent = "";
+    }
   } catch (error) {
     $("status").textContent = "Request failed: " + error.message;
   } finally {
@@ -53,5 +64,28 @@ $("run").addEventListener("click", async () => {
   }
 });
 
+async function sendFeedback(rating) {
+  $("helpful").disabled = true;
+  $("improve").disabled = true;
+  $("feedback-status").textContent = "Saving…";
+  try {
+    const response = await fetch("/api/feedback", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({task: lastTask, response: lastResponse, rating})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Could not save feedback");
+    $("feedback-status").textContent = "Feedback saved. Thank you.";
+  } catch (error) {
+    $("feedback-status").textContent = error.message;
+  } finally {
+    $("helpful").disabled = false;
+    $("improve").disabled = false;
+  }
+}
+
+$("helpful").addEventListener("click", () => sendFeedback("helpful"));
+$("improve").addEventListener("click", () => sendFeedback("needs_improvement"));
 loadFiles();
 loadHealth();
