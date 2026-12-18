@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ILYASS AI CODEX</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="eyebrow">ILYASS / ENGINEERING AGENT</div>
+      <h1>ILYASS AI <span>CODEX</span></h1>
+      <p class="subtitle">Understand projects. Plan changes. Keep humans in control.</p>
+    </header>
+    <section class="panel">
+      <label for="task">What should I work on?</label>
+      <textarea id="task" placeholder="Example: Inspect this project, find likely bugs, and propose a safe fix plan."></textarea>
+      <button id="run">Analyze task <span>→</span></button>
+      <p id="status" role="status"></p>
+    </section>
+    <section class="panel">
+      <div class="row"><h2>Agent response</h2><span id="mode">Checking…</span></div>
+      <pre id="result">Your plan will appear here.</pre>
+    </section>
+    <section class="panel">
+      <h2>Workspace files</h2>
+      <ul id="files"><li>Loading…</li></ul>
+    </section>
+    <footer>Prototype v0.1 · Human approval required · No automatic command execution</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
